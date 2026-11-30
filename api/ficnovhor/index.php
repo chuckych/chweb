@@ -259,8 +259,7 @@ foreach ($stmtFic as $key => $v) {
     }
     if ($dp['getHor']) {
         if ($stmtHoras) {
-            // if (horaMin($v['FicHsTr']) > 0) {
-            // $dataHora = filtrarObjetoArr2($stmtHoras, 'FicLega', 'Fecha', $v['FicLega'], $v['Fecha']);
+
             $dataHora = $idxHor[$v['FicLega'] . '|' . $v['Fecha']] ?? [];
             foreach ($dataHora as $h) {
                 $dataHoras[] = [
@@ -276,11 +275,11 @@ foreach ($stmtFic as $key => $v) {
                     'Auto' => $h['HorasAuto'],
                     'Causa' => [
                         'Cod' => ($h['THoCCodi']) ? $h['THoCCodi'] : '',
-                        'Desc' => trim($h['THoCDesc']),
+                        'Desc' => trim((string) ($h['THoCDesc'] ?? '')),
                     ],
                 ];
             }
-            // }
+
         }
     }
     if ($dp['getReg']) {
@@ -363,7 +362,7 @@ foreach ($stmtFic as $key => $v) {
     }
     $data[] = [
         'Lega' => $v['FicLega'],
-        'ApNo' => trim(str_replace(' ', '', $v['LegApNo'])),
+        'ApNo' => trim((string) str_replace(search: ' ', replace: '', subject: $h['LegApNo'] ?? '')),
         'Docu' => ($v['LegDocu'] > 0) ? $v['LegDocu'] : '',
         'Cuil' => $v['LegCUIT'],
         'Fech' => $Fech,

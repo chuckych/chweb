@@ -216,13 +216,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         $post = $_POST;
 
-        $post['formUserName'] = $post['formUserName'] ?? '';
-        $post['formUserID'] = $post['formUserID'] ?? '';
-        $post['formUserRegid'] = $post['formUserRegid'] ?? '';
-        $post['formUserExpired'] = $post['formUserExpired'] ?? '';
-        $post['formUserEstado'] = $post['formUserEstado'] ?? '0';
-        $post['formUserArea'] = $post['formUserArea'] ?? '0';
-        $post['formUserMotivo'] = $post['formUserMotivo'] ?? '';
+        $post['formUserName'] ??= '';
+        $post['formUserID'] ??= '';
+        $post['formUserRegid'] ??= '';
+        $post['formUserExpired'] ??= '';
+        $post['formUserEstado'] ??= '0';
+        $post['formUserArea'] ??= '0';
+        $post['formUserMotivo'] ??= '';
 
         $formUserName = test_input($post['formUserName']);
         $formUserID = test_input($post['formUserID']);
@@ -249,8 +249,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $FechaIni = test_input(dr_fecha($DateRange[0]));
             $FechaFin = test_input(dr_fecha($DateRange[1]));
         } else {
-            $FechaIni = '';
-            $FechaFin = '';
+            $FechaIni = '0000-00-00';
+            $FechaFin = '0000-00-00';
         }
 
         $idCompany = $_SESSION['ID_CLIENTE_MOBILE'];
@@ -271,10 +271,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $api = "api/v1/users/add/";
         $url = $_SESSION["APIMOBILEHRP_MOBILE"] . "/" . HOMEHOST . "/mobile/hrp/" . $api;
         $api = sendRemoteData($url, $paramsApi, $timeout = 10);
-
+        error_log(print_r($api, true));
         $api = json_decode($api, true);
 
-        $$totalRecords = $api['TOTAL'] ?? 0;
+        $totalRecords = $api['TOTAL'] ?? 0;
 
         if (($api['COUNT'] ?? 0) > 0) {
             $status = 'ok';
