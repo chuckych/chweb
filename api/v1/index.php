@@ -163,38 +163,39 @@ Flight::route('POST /ws_novedades', function () use ($response, $RRHHWebService)
     $request = Flight::request();
     $data = $request->data->getData();
     $inicio = microtime(true);
-    $Empresa = $data['Empresa'] ?? '0';
-    $Planta = $data['Planta'] ?? '0';
-    $Sector = $data['Sector'] ?? '0';
-    $Seccion = $data['Seccion'] ?? '0';
-    $Grupo = $data['Grupo'] ?? '0';
-    $Sucursal = $data['Sucursal'] ?? '0';
-    $Causa = $data['Causa'] ?? '0';
-    $Justifica = $data['Justifica'] ?? '0';
-    $Observacion = $data['Observacion'] ?? '';
-    $Laboral = $data['Laboral'] ?? '0';
-    $Horas = $data['Horas'] ?? '00:00';
+
+    $Justifica = trim($data['Justifica'] ?? '') ?: '0';
+    $Laboral = trim($data['Laboral'] ?? '') ?: '0';
+    $Horas = trim($data['Horas'] ?? '') ?: '00:00';
+    $Observacion = trim($data['Observacion'] ?? '') ?: '';
+    $Causa = trim($data['Causa'] ?? '') ?: '0';
+    $Sucursal = trim($data['Sucursal'] ?? '') ?: '0';
+    $Empresa = trim($data['Empresa'] ?? '') ?: '0';
+    $Planta = trim($data['Planta'] ?? '') ?: '0';
+    $Sector = trim($data['Sector'] ?? '') ?: '0';
+    $Seccion = trim($data['Seccion'] ?? '') ?: '0';
+    $Grupo = trim($data['Grupo'] ?? '') ?: '0';
     $Novedad = $data['Novedad'] ?? '0';
 
     $Params = [
         $data['FechaDesde'],
         $data['FechaHasta'],
         $Novedad,
-        $Horas == "" ? '00:00' : $Horas,
-        $Laboral == "" ? '0' : 1,
-        $Justifica == "" ? '0' : 1,
-        $Observacion == "" ? '' : $Observacion,
-        $Causa == "" ? '0' : $Causa,
-        $Empresa == "" ? '0' : $Empresa,
-        $Planta == "" ? '0' : $Planta,
-        $Sector == "" ? '0' : $Sector,
-        $Seccion == "" ? '0' : $Seccion,
-        $Grupo == "" ? '0' : $Grupo,
-        $Sucursal == "" ? '0' : $Sucursal,
-        $data['Legajos'] ?? []
+        $Horas,
+        $Laboral,
+        $Justifica,
+        $Observacion,
+        $Causa,
+        $Empresa,
+        $Planta,
+        $Sector,
+        $Seccion,
+        $Grupo,
+        $Sucursal,
+        $data['Legajos'] ?? [],
     ];
+
     $ingreso = $RRHHWebService->ingresar_novedades(...$Params) ?? [];
-    // error_log("Params: " . print_r($ingreso, true));
     $response->respuesta([$ingreso] ?? [], 0, '', 200, $inicio, 0, ID_COMPANY);
 });
 
