@@ -1400,8 +1400,11 @@ if (($_SERVER["REQUEST_METHOD"] == "POST") && ($_POST['alta_Citación'] == 'true
     $ExisteCitacion = arrMSQuery($sql)[0] ?? [];
     $ExisteCitacion = !empty($ExisteCitacion) ? true : false;
 
+    $FicUsua = $_SESSION['NOMBRE_SESION'] ?? 'Portal';
+    $FicUsua = strtoupper(substr($FicUsua, 0, 10));
+
     if ($ExisteCitacion) {
-        if (arrMSQuery("UPDATE CITACION SET CitEntra = '$CitEntra', CitSale='$CitSale', CitDesc='$CitDesc', FechaHora ='$FechaHora' WHERE CitLega='$FicLega' AND CitFech ='$FicFech' AND CitTurn = 1", ['update' => true])) {
+        if (arrMSQuery("UPDATE CITACION SET CitEntra = '$CitEntra', CitSale='$CitSale', CitDesc='$CitDesc', FechaHora ='$FechaHora', CitUsua = '$FicUsua' WHERE CitLega='$FicLega' AND CitFech ='$FicFech' AND CitTurn = 1", ['update' => true])) {
             audito_ch('M', $Dato, '4');
 
             if (procesar_legajo($FicLega, $FicFech, $FicFech) == 'Terminado') {
@@ -1416,7 +1419,7 @@ if (($_SERVER["REQUEST_METHOD"] == "POST") && ($_POST['alta_Citación'] == 'true
         }
     } else {
         $Dato = "Alta Citación: $CitEntra - $CitSale de Legajo: $FicLega Fecha: " . Fech_Format_Var($FicFech, 'd/m/Y');
-        if (arrMSQuery("INSERT INTO CITACION (CitLega,CitFech,CitTurn,CitEntra,CitSale,CitDesc,FechaHora) VALUES ( '$FicLega','$FicFech','1','$CitEntra','$CitSale','$CitDesc','$FechaHora' )", ['insert' => true])) {
+        if (arrMSQuery("INSERT INTO CITACION (CitLega,CitFech,CitTurn,CitEntra,CitSale,CitDesc,FechaHora,CitUsua) VALUES ( '$FicLega','$FicFech','1','$CitEntra','$CitSale','$CitDesc','$FechaHora','$FicUsua' )", ['insert' => true])) {
             audito_ch('A', $Dato, '4');
 
             if (procesar_legajo($FicLega, $FicFech, $FicFech) == 'Terminado') {

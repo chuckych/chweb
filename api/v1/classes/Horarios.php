@@ -170,12 +170,12 @@ class Horarios
                 $AudText = "Citación: Fecha {$fechaFormat}. Entra: {$Entr}. Sale: {$Sale}. Desc: {$Desc}";
 
                 if ($legajosUpdate) {
-                    $filas += $this->update_citacion([$conn, $legajosUpdate, $Fecha, $Entr, $Sale, $Desc]); // Actualiza los horarios
+                    $filas += $this->update_citacion([$conn, $legajosUpdate, $Fecha, $Entr, $Sale, $Desc, $User]); // Actualiza los horarios
                     $audUDesde = $this->auditoria([$legajosUpdate, '', 'M', $AudText, $User], 'citaciones');
                 }
 
                 if ($legajosInsert) {
-                    $filas += $this->insert_citacion([$conn, $legajosInsert, $Fecha, $Entr, $Sale, $Desc]); // Inserta los horarios
+                    $filas += $this->insert_citacion([$conn, $legajosInsert, $Fecha, $Entr, $Sale, $Desc, $User]); // Inserta los horarios
                     $audIDesde = $this->auditoria([$legajosInsert, '', 'A', $AudText, $User], 'citaciones');
                 }
 
@@ -917,17 +917,20 @@ class Horarios
         $Entr = $arrayData[3];
         $Sale = $arrayData[4];
         $Desc = $arrayData[5];
+        $Usua = $arrayData[6] ?? 'API';
+        $Usua = strtoupper(substr($Usua, 0, 10));
         $FechaHora = $this->conect->FechaHora();
 
         try {
             $legajosList = implode(',', $legajos);
-            $sql = "UPDATE CITACION SET CitEntra = :Entr, CitSale = :Sale, CitDesc = :Desc, FechaHora = :FechaHora WHERE CitLega IN ({$legajosList}) AND CitFech = CONVERT(datetime, :Fecha, 120)";
+            $sql = "UPDATE CITACION SET CitEntra = :Entr, CitSale = :Sale, CitDesc = :Desc, FechaHora = :FechaHora, CitUsua = :Usua WHERE CitLega IN ({$legajosList}) AND CitFech = CONVERT(datetime, :Fecha, 120)";
             $stmt = $conn->prepare($sql);
             $stmt->bindValue(':Entr', $Entr, \PDO::PARAM_STR);
             $stmt->bindValue(':Sale', $Sale, \PDO::PARAM_STR);
             $stmt->bindValue(':Desc', $Desc, \PDO::PARAM_STR);
             $stmt->bindValue(':Fecha', $Fecha, \PDO::PARAM_STR);
             $stmt->bindValue(':FechaHora', $FechaHora, \PDO::PARAM_STR);
+            $stmt->bindValue(':Usua', $Usua, \PDO::PARAM_STR);
             $stmt->execute();
             $filas = $stmt->rowCount();
             return $filas ?? 0;
@@ -1076,11 +1079,14 @@ class Horarios
         $Entr = $arrayData[3];
         $Sale = $arrayData[4];
         $Desc = $arrayData[5];
+        $Usua = $arrayData[6] ?? 'API';
+        $Usua = strtoupper(substr($Usua, 0, 10));
+
         $Turn = 1;
         $FechaHora = $this->conect->FechaHora();
 
         foreach ($legajos as $lega) {
-            $values[] = "(:Lega{$index}, CONVERT(datetime, :Fecha{$index}, 120), :Turn{$index}, :Entr{$index}, :Sale{$index}, :Desc{$index}, :FechaHora{$index})";
+            $values[] = "(:Lega{$index}, CONVERT(datetime, :Fecha{$index}, 120), :Turn{$index}, :Entr{$index}, :Sale{$index}, :Desc{$index}, :FechaHora{$index}, :Usua{$index})";
             $params[":Lega{$index}"] = $lega;
             $params[":Fecha{$index}"] = $Fecha;
             $params[":Turn{$index}"] = $Turn;
@@ -1088,12 +1094,13 @@ class Horarios
             $params[":Sale{$index}"] = $Sale;
             $params[":Desc{$index}"] = $Desc;
             $params[":FechaHora{$index}"] = $FechaHora;
+            $params[":Usua{$index}"] = $Usua;
             $index++;
         }
         $valuesList = implode(',', $values);
         try {
 
-            $sql = "INSERT INTO CITACION (CitLega, CitFech, CitTurn, CitEntra, CitSale, CitDesc, FechaHora) VALUES $valuesList";
+            $sql = "INSERT INTO CITACION (CitLega, CitFech, CitTurn, CitEntra, CitSale, CitDesc, FechaHora, CitUsua) VALUES $valuesList";
             $stmt = $conn->prepare($sql);
 
             foreach ($params as $key => $value) {

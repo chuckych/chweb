@@ -264,8 +264,8 @@ foreach ($stmtFic as $key => $v) {
             foreach ($dataHora as $h) {
                 $dataHoras[] = [
                     'Hora' => $h['FicHora'],
-                    'Desc' => $h['THoDesc'],
-                    'Desc2' => $h['THoDesc2'],
+                    'Desc' => trim((string) ($h['THoDesc'] ?? '')),
+                    'Desc2' => trim((string) ($h['THoDesc2'] ?? '')),
                     'ID' => $h['THoID'],
                     'Colu' => $h['THoColu'],
                     'Obse' => $h['FicObse'],
